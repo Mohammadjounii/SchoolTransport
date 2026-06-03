@@ -1,0 +1,58 @@
+@page
+@model SchoolTransport.Pages.Students.CreateModel
+@{
+    ViewData["Title"] = "Add Student";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Add Student</h2>
+    <a asp-page="Index" class="btn btn-outline-secondary">← Back</a>
+</div>
+
+<div class="alert alert-info">
+    The student's route is assigned automatically based on their zone.
+    If the zone has no active route, the student will be flagged for manual resolution.
+</div>
+
+@if (!ModelState.IsValid)
+{
+    <div class="alert alert-danger">
+        @foreach (var error in ModelState.Values.SelectMany(v => v.Errors))
+        {
+            <div>@error.ErrorMessage</div>
+        }
+    </div>
+}
+
+<div class="card" style="max-width:560px">
+    <div class="card-body">
+        <form method="post">
+            <div class="mb-3">
+                <label asp-for="Input.FullName" class="form-label">Full Name</label>
+                <input asp-for="Input.FullName" class="form-control" />
+                <span asp-validation-for="Input.FullName" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Address" class="form-label">Address</label>
+                <input asp-for="Input.Address" class="form-control" />
+                <span asp-validation-for="Input.Address" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.ZoneId" class="form-label">Zone</label>
+                <select asp-for="Input.ZoneId" asp-items="Model.Zones" class="form-select">
+                    <option value="0">— select a zone —</option>
+                </select>
+                <span asp-validation-for="Input.ZoneId" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a asp-page="Index" class="btn btn-outline-secondary ms-2">Cancel</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

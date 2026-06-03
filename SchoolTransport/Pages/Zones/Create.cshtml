@@ -1,0 +1,70 @@
+@page
+@model SchoolTransport.Pages.Zones.CreateModel
+@{
+    ViewData["Title"] = "New Zone";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>New Zone</h2>
+    <a asp-page="Index" class="btn btn-outline-secondary">← Back</a>
+</div>
+
+@if (!ModelState.IsValid)
+{
+    <div class="alert alert-danger">
+        @foreach (var error in ModelState.Values.SelectMany(v => v.Errors))
+        {
+            <div>@error.ErrorMessage</div>
+        }
+    </div>
+}
+
+<div class="card" style="max-width:560px">
+    <div class="card-body">
+        <form method="post">
+
+            <div class="mb-3">
+                <label asp-for="Input.Name" class="form-label">Zone Name</label>
+                <input asp-for="Input.Name" class="form-control" placeholder="e.g. North District" />
+                <span asp-validation-for="Input.Name" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Routes <span class="text-muted">(optional)</span></label>
+                <div class="form-text mb-2">
+                    Tick every route that serves this zone. If exactly one is active, students are
+                    auto-assigned. If multiple are active, the admin resolves it per student.
+                </div>
+                @if (!Model.AvailableRoutes.Any())
+                {
+                    <div class="text-muted fst-italic">No active routes yet — you can assign routes after creating them.</div>
+                }
+                else
+                {
+                    <div class="border rounded p-2">
+                        @foreach (var r in Model.AvailableRoutes)
+                        {
+                            <div class="form-check">
+                                <input type="checkbox"
+                                       name="Input.RouteIds"
+                                       value="@r.Id"
+                                       class="form-check-input"
+                                       id="route_@r.Id" />
+                                <label class="form-check-label" for="route_@r.Id">
+                                    @r.Name — @r.Direction, @r.StartTime.ToString("HH:mm")
+                                </label>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+
+            <button type="submit" class="btn btn-primary">Create Zone</button>
+            <a asp-page="Index" class="btn btn-outline-secondary ms-2">Cancel</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

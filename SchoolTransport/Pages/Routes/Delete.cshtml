@@ -1,0 +1,34 @@
+@page "{id:int}"
+@model SchoolTransport.Pages.Routes.DeleteModel
+@using SchoolTransport.Enums
+@{
+    ViewData["Title"] = "Delete Route";
+}
+
+<h2>Delete Route</h2>
+<hr />
+
+<div class="alert alert-warning">
+    Are you sure you want to delete this route? All stop assignments on it will also be removed.
+</div>
+
+<dl class="row mb-4">
+    <dt class="col-sm-3">Name</dt>
+    <dd class="col-sm-9">@Model.Route.Name</dd>
+
+    <dt class="col-sm-3">Direction</dt>
+    <dd class="col-sm-9">@Model.Route.Direction</dd>
+
+    <dt class="col-sm-3">Time Slot</dt>
+    <dd class="col-sm-9">@Model.Route.StartTime.ToString("HH:mm") – @Model.Route.EndTime.ToString("HH:mm")</dd>
+
+    <dt class="col-sm-3">Stops</dt>
+    <dd class="col-sm-9">@Model.Route.Stops.Count</dd>
+</dl>
+
+<form method="post">
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-danger">Delete</button>
+        <a asp-page="Index" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>

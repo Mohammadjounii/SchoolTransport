@@ -1,0 +1,132 @@
+@page "{id:int}"
+@model SchoolTransport.Pages.Routes.EditModel
+@using SchoolTransport.Enums
+@{
+    ViewData["Title"] = "Edit Route";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Edit Route</h2>
+    <a asp-page="Index" class="btn btn-outline-secondary">← Back</a>
+</div>
+
+@if (!ModelState.IsValid)
+{
+    <div class="alert alert-danger">
+        @foreach (var error in ModelState.Values.SelectMany(v => v.Errors))
+        {
+            <div>@error.ErrorMessage</div>
+        }
+    </div>
+}
+
+@* Route properties *@
+<div class="card mb-4">
+    <div class="card-header fw-semibold">Route Details</div>
+    <div class="card-body">
+        <form method="post" asp-page-handler="Save">
+            <input type="hidden" asp-for="Input.Id" />
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Input.Name" class="form-label"></label>
+                    <input asp-for="Input.Name" class="form-control" />
+                    <span asp-validation-for="Input.Name" class="text-danger"></span>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label asp-for="Input.Direction" class="form-label">Direction</label>
+                    <select asp-for="Input.Direction" asp-items="Html.GetEnumSelectList<RouteDirection>()" class="form-select"></select>
+                </div>
+                <div class="col-md-3 mb-3 d-flex align-items-end">
+                    <div class="form-check mb-1">
+                        <input asp-for="Input.IsActive" class="form-check-input" type="checkbox" />
+                        <label asp-for="Input.IsActive" class="form-check-label">Active</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <label asp-for="Input.StartTime" class="form-label">Start Time</label>
+                    <input asp-for="Input.StartTime" type="time" class="form-control" />
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label asp-for="Input.EndTime" class="form-label">End Time</label>
+                    <input asp-for="Input.EndTime" type="time" class="form-control" />
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+        </form>
+    </div>
+</div>
+
+@* Stop management *@
+<div class="card">
+    <div class="card-header fw-semibold">Stops</div>
+    <div class="card-body">
+
+        @if (!Model.Route.Stops.Any())
+        {
+            <p class="text-muted">No stops assigned yet.</p>
+        }
+        else
+        {
+            <table class="table table-sm mb-4">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width:80px">Order</th>
+                        <th>Stop Name</th>
+                        <th>Address</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var stop in Model.Route.Stops)
+                    {
+                        <tr>
+                            <td class="text-center">@stop.StopOrder</td>
+                            <td>@stop.StopName</td>
+                            <td class="text-muted small">@stop.Address</td>
+                            <td class="text-end">
+                                <form method="post" asp-page-handler="RemoveStop"
+                                      asp-route-routeId="@Model.Route.Id"
+                                      asp-route-stopId="@stop.StopId"
+                                      style="display:inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        <h6>Add Stop</h6>
+        <form method="post" asp-page-handler="AddStop" class="row g-2 align-items-end">
+
+            <div class="col-md-5">
+                <label asp-for="NewStop.StopId" class="form-label">Stop</label>
+                <select asp-for="NewStop.StopId" asp-items="Model.AvailableStops" class="form-select">
+                    <option value="">— select stop —</option>
+                </select>
+                <span asp-validation-for="NewStop.StopId" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-2">
+                <label asp-for="NewStop.StopOrder" class="form-label">Order</label>
+                <input asp-for="NewStop.StopOrder" type="number" min="1" class="form-control" />
+                <span asp-validation-for="NewStop.StopOrder" class="text-danger"></span>
+            </div>
+
+            <div class="col-auto">
+                <button type="submit" class="btn btn-success">Add</button>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

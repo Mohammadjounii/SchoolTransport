@@ -1,0 +1,147 @@
+@page
+@model SchoolTransport.Pages.Dashboard.IndexModel
+@using SchoolTransport.Enums
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<h2 class="mb-4">Admin Dashboard</h2>
+
+@* ── Summary cards ── *@
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="card text-center border-primary">
+            <div class="card-body">
+                <div class="fs-1 fw-bold text-primary">@Model.ActiveRouteCount</div>
+                <div class="text-muted">Active Routes</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card text-center @(Model.AssignedRouteCount < Model.ActiveRouteCount ? "border-warning" : "border-success")">
+            <div class="card-body">
+                <div class="fs-1 fw-bold @(Model.AssignedRouteCount < Model.ActiveRouteCount ? "text-warning" : "text-success")">
+                    @Model.AssignedRouteCount / @Model.ActiveRouteCount
+                </div>
+                <div class="text-muted">Routes with a Bus</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card text-center @(Model.IdleBusCount > 0 ? "border-warning" : "border-success")">
+            <div class="card-body">
+                <div class="fs-1 fw-bold @(Model.IdleBusCount > 0 ? "text-warning" : "text-success")">
+                    @Model.IdleBusCount
+                </div>
+                <div class="text-muted">Idle Buses</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card text-center @(Model.UnresolvedStudentCount > 0 ? "border-danger" : "border-success")">
+            <div class="card-body">
+                <div class="fs-1 fw-bold @(Model.UnresolvedStudentCount > 0 ? "text-danger" : "text-success")">
+                    @Model.UnresolvedStudentCount
+                </div>
+                <div class="text-muted">Unresolved Students</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* ── Route table ── *@
+<h5 class="mb-2">Active Routes</h5>
+
+@if (!Model.Routes.Any())
+{
+    <div class="alert alert-info">No active routes yet.</div>
+}
+else
+{
+    <table class="table table-hover mb-5">
+        <thead class="table-light">
+            <tr>
+                <th>Route</th>
+                <th>Direction</th>
+                <th>Time</th>
+                <th>Assigned Bus</th>
+                <th class="text-end">Students</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var row in Model.Routes)
+            {
+                <tr class="@(!row.HasBus ? "table-warning" : "")">
+                    <td class="fw-semibold">@row.Route.Name</td>
+                    <td>
+                        @if (row.Route.Direction == RouteDirection.Morning)
+                        {
+                            <span class="badge bg-warning text-dark">Morning</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-primary">Afternoon</span>
+                        }
+                    </td>
+                    <td class="text-muted small">
+                        @row.Route.StartTime.ToString("HH:mm") – @row.Route.EndTime.ToString("HH:mm")
+                    </td>
+                    <td>
+                        @if (row.HasBus)
+                        {
+                            <span class="badge bg-success">@row.Assignment!.BusPlateNumber</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">No bus assigned</span>
+                        }
+                    </td>
+                    <td class="text-end">
+                        @if (row.StudentCount == 0)
+                        {
+                            <span class="text-muted">0</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">@row.StudentCount</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@* ── Idle buses ── *@
+<h5 class="mb-2">
+    Idle Buses
+    <small class="text-muted fw-normal fs-6">— Active buses with no route assignment</small>
+</h5>
+
+@if (!Model.IdleBuses.Any())
+{
+    <div class="alert alert-success">All active buses are assigned to a route.</div>
+}
+else
+{
+    <div class="d-flex flex-wrap gap-2">
+        @foreach (var bus in Model.IdleBuses)
+        {
+            <div class="card border-warning" style="min-width:160px">
+                <div class="card-body py-2 px-3">
+                    <div class="fw-semibold">@bus.PlateNumber</div>
+                    <div class="text-muted small">@bus.Capacity seats</div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@* ── Unresolved students callout ── *@
+@if (Model.UnresolvedStudentCount > 0)
+{
+    <div class="alert alert-danger mt-4">
+        <strong>@Model.UnresolvedStudentCount student(s)</strong> could not be auto-assigned to a route.
+        <a asp-page="/Students/Resolve" class="alert-link ms-2">Resolve now →</a>
+    </div>
+}

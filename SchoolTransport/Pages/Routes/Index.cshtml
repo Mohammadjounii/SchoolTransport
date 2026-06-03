@@ -1,0 +1,65 @@
+@page
+@model SchoolTransport.Pages.Routes.IndexModel
+@using SchoolTransport.Enums
+@{
+    ViewData["Title"] = "Routes";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Routes</h2>
+    <a asp-page="Create" class="btn btn-primary">+ New Route</a>
+</div>
+
+@if (!Model.Routes.Any())
+{
+    <div class="alert alert-info">No routes found.</div>
+}
+else
+{
+    <table class="table table-hover">
+        <thead class="table-light">
+            <tr>
+                <th>Name</th>
+                <th>Direction</th>
+                <th>Time Slot</th>
+                <th>Status</th>
+                <th>Stops</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var route in Model.Routes)
+            {
+                <tr>
+                    <td>@route.Name</td>
+                    <td>
+                        @if (route.Direction == RouteDirection.Morning)
+                        {
+                            <span class="badge bg-warning text-dark">Morning</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-primary">Afternoon</span>
+                        }
+                    </td>
+                    <td class="text-muted small">@route.StartTime.ToString("HH:mm") – @route.EndTime.ToString("HH:mm")</td>
+                    <td>
+                        @if (route.IsActive)
+                        {
+                            <span class="badge bg-success">Active</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Inactive</span>
+                        }
+                    </td>
+                    <td>@route.Stops.Count</td>
+                    <td class="text-end">
+                        <a asp-page="Edit" asp-route-id="@route.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                        <a asp-page="Delete" asp-route-id="@route.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

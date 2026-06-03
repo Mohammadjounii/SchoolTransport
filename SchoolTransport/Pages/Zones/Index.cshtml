@@ -1,0 +1,64 @@
+@page
+@model SchoolTransport.Pages.Zones.IndexModel
+@{
+    ViewData["Title"] = "Zones";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Zones</h2>
+    <a asp-page="Create" class="btn btn-primary">+ New Zone</a>
+</div>
+
+<p class="text-muted">
+    A zone is a geographic area. Assign one or more routes to a zone so students in that area
+    are auto-assigned to a route when registered. If a zone has exactly one active route the
+    assignment is automatic; if it has multiple routes the admin must choose one per student.
+</p>
+
+@if (!Model.Zones.Any())
+{
+    <div class="alert alert-info">No zones yet. Create one to start grouping students by area.</div>
+}
+else
+{
+    <table class="table table-hover">
+        <thead class="table-light">
+            <tr>
+                <th>Zone Name</th>
+                <th>Routes</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var z in Model.Zones)
+            {
+                <tr>
+                    <td class="fw-semibold">@z.Name</td>
+                    <td>
+                        @if (!z.Routes.Any())
+                        {
+                            <span class="text-muted fst-italic">No routes — students will need manual assignment</span>
+                        }
+                        else
+                        {
+                            @foreach (var r in z.Routes)
+                            {
+                                <span class="badge @(r.IsActive ? "bg-success" : "bg-secondary") me-1">
+                                    @r.Name (@r.Direction)
+                                </span>
+                            }
+                        }
+                    </td>
+                    <td class="text-end">
+                        <a asp-page="Edit" asp-route-id="@z.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                        <form method="post" asp-page-handler="Delete" asp-route-id="@z.Id"
+                              style="display:inline"
+                              onsubmit="return confirm('Delete zone \'@z.Name\'?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

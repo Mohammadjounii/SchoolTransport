@@ -1,0 +1,51 @@
+@page
+@model SchoolTransport.Pages.Assignments.CreateModel
+@{
+    ViewData["Title"] = "Assign Bus to Route";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Assign Bus to Route</h2>
+    <a asp-page="Index" class="btn btn-outline-secondary">← Back</a>
+</div>
+
+@if (!ModelState.IsValid)
+{
+    <div class="alert alert-danger">
+        @foreach (var error in ModelState.Values.SelectMany(v => v.Errors))
+        {
+            <div>@error.ErrorMessage</div>
+        }
+    </div>
+}
+
+<div class="card" style="max-width:520px">
+    <div class="card-body">
+        <form method="post">
+            <div class="mb-3">
+                <label asp-for="Input.BusId" class="form-label">Bus</label>
+                <select asp-for="Input.BusId" asp-items="Model.AvailableBuses" class="form-select">
+                    <option value="0">— select a bus —</option>
+                </select>
+                <span asp-validation-for="Input.BusId" class="text-danger"></span>
+                <div class="form-text">Only Active buses are shown.</div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.RouteId" class="form-label">Route</label>
+                <select asp-for="Input.RouteId" asp-items="Model.AvailableRoutes" class="form-select">
+                    <option value="0">— select a route —</option>
+                </select>
+                <span asp-validation-for="Input.RouteId" class="text-danger"></span>
+                <div class="form-text">Only Active routes are shown.</div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Assign</button>
+            <a asp-page="Index" class="btn btn-outline-secondary ms-2">Cancel</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

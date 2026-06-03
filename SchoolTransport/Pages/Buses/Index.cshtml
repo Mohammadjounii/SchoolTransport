@@ -1,0 +1,56 @@
+@page
+@model SchoolTransport.Pages.Buses.IndexModel
+@using SchoolTransport.Enums
+@{
+    ViewData["Title"] = "Buses";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Buses</h2>
+    <a asp-page="Create" class="btn btn-primary">+ New Bus</a>
+</div>
+
+@if (!Model.Buses.Any())
+{
+    <div class="alert alert-info">No buses found.</div>
+}
+else
+{
+    <table class="table table-hover">
+        <thead class="table-light">
+            <tr>
+                <th>Plate Number</th>
+                <th>Capacity</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var bus in Model.Buses)
+            {
+                <tr>
+                    <td class="fw-semibold">@bus.PlateNumber</td>
+                    <td>@bus.Capacity seats</td>
+                    <td>
+                        @switch (bus.Status)
+                        {
+                            case BusStatus.Active:
+                                <span class="badge bg-success">Active</span>
+                                break;
+                            case BusStatus.Maintenance:
+                                <span class="badge bg-warning text-dark">Maintenance</span>
+                                break;
+                            case BusStatus.Retired:
+                                <span class="badge bg-secondary">Retired</span>
+                                break;
+                        }
+                    </td>
+                    <td class="text-end">
+                        <a asp-page="Edit" asp-route-id="@bus.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                        <a asp-page="Delete" asp-route-id="@bus.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

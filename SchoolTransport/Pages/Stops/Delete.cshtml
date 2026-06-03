@@ -1,0 +1,30 @@
+@page "{id:int}"
+@model SchoolTransport.Pages.Stops.DeleteModel
+@{
+    ViewData["Title"] = "Delete Stop";
+}
+
+<h2>Delete Stop</h2>
+<hr />
+
+<div class="alert alert-warning">
+    Are you sure you want to delete this stop? This action cannot be undone.
+</div>
+
+<dl class="row mb-4">
+    <dt class="col-sm-3">Name</dt>
+    <dd class="col-sm-9">@Model.Stop.Name</dd>
+
+    <dt class="col-sm-3">Address</dt>
+    <dd class="col-sm-9">@Model.Stop.Address</dd>
+
+    <dt class="col-sm-3">Coordinates</dt>
+    <dd class="col-sm-9">@Model.Stop.Latitude, @Model.Stop.Longitude</dd>
+</dl>
+
+<form method="post">
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-danger">Delete</button>
+        <a asp-page="Index" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>

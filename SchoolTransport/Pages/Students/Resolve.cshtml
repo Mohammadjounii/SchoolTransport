@@ -1,0 +1,84 @@
+@page
+@model SchoolTransport.Pages.Students.ResolveModel
+@{
+    ViewData["Title"] = "Resolve Unassigned Students";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Resolve Unassigned Students</h2>
+    <a asp-page="Index" class="btn btn-outline-secondary">← Back</a>
+</div>
+
+<div class="alert alert-warning">
+    The students below could not be automatically assigned to a route.
+    Select a route for each one and click <strong>Assign</strong>.
+</div>
+
+@if (Model.SuccessMessage is not null)
+{
+    <div class="alert alert-success">@Model.SuccessMessage</div>
+}
+
+@if (!ModelState.IsValid)
+{
+    <div class="alert alert-danger">
+        @foreach (var error in ModelState.Values.SelectMany(v => v.Errors))
+        {
+            <div>@error.ErrorMessage</div>
+        }
+    </div>
+}
+
+@if (!Model.FlaggedStudents.Any())
+{
+    <div class="alert alert-success">All students have been assigned. Nothing to resolve.</div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var s in Model.FlaggedStudents)
+        {
+            <div class="col-12">
+                <div class="card border-warning">
+                    <div class="card-body">
+                        <div class="row align-items-center g-2">
+
+                            <div class="col-md-3">
+                                <div class="fw-semibold">@s.FullName</div>
+                                <div class="text-muted small">@s.Address</div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <span class="badge bg-secondary">@s.ZoneName</span>
+                            </div>
+
+                            <div class="col-md-3">
+                                <div class="text-danger small">
+                                    <strong>Why flagged:</strong> @s.ResolutionNote
+                                </div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <form method="post" asp-page-handler="Resolve"
+                                      asp-route-studentId="@s.Id"
+                                      class="d-flex gap-2">
+                                    <select name="routeId" class="form-select form-select-sm">
+                                        <option value="0">— pick a route —</option>
+                                        @foreach (var item in Model.ActiveRoutes)
+                                        {
+                                            <option value="@item.Value">@item.Text</option>
+                                        }
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-success text-nowrap">
+                                        Assign
+                                    </button>
+                                </form>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

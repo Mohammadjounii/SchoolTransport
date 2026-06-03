@@ -1,0 +1,77 @@
+@page
+@model SchoolTransport.Pages.Students.IndexModel
+@{
+    ViewData["Title"] = "Students";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Students</h2>
+    <div class="d-flex gap-2">
+        @if (Model.NeedsResolutionCount > 0)
+        {
+            <a asp-page="Resolve" class="btn btn-warning">
+                ⚠ Resolve @Model.NeedsResolutionCount Unassigned
+            </a>
+        }
+        <a asp-page="Create" class="btn btn-primary">+ Add Student</a>
+    </div>
+</div>
+
+@if (Model.SuccessMessage is not null)
+{
+    <div class="alert alert-success">@Model.SuccessMessage</div>
+}
+
+@if (!Model.Students.Any())
+{
+    <div class="alert alert-info">No students found.</div>
+}
+else
+{
+    <table class="table table-hover">
+        <thead class="table-light">
+            <tr>
+                <th>Name</th>
+                <th>Address</th>
+                <th>Zone</th>
+                <th>Assigned Route</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var s in Model.Students)
+            {
+                <tr class="@(s.NeedsResolution ? "table-warning" : "")">
+                    <td class="fw-semibold">@s.FullName</td>
+                    <td class="text-muted small">@s.Address</td>
+                    <td>@s.ZoneName</td>
+                    <td>
+                        @if (s.NeedsResolution)
+                        {
+                            <span class="badge bg-warning text-dark">⚠ Needs Resolution</span>
+                        }
+                        else if (s.RouteName is not null)
+                        {
+                            <span class="badge bg-success">@s.RouteName</span>
+                        }
+                        else
+                        {
+                            <span class="text-muted">—</span>
+                        }
+                    </td>
+                    <td class="text-end">
+                        @if (s.NeedsResolution)
+                        {
+                            <a asp-page="Resolve" class="btn btn-sm btn-warning me-1">Resolve</a>
+                        }
+                        <form method="post" asp-page-handler="Delete" asp-route-id="@s.Id"
+                              style="display:inline"
+                              onsubmit="return confirm('Delete @s.FullName?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
